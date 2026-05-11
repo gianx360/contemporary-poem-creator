@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contemporary Poetry Creator</title>
+
+  <p>
+Write continuously in the left panel.  
+The system captures the last completed word at selected time intervals and assembles it into a contemporary poem in real time.
+</p>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .container {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    textarea {
+      width: 50%;
+      height: 400px;
+      background: #222;
+      color: white;
+      border: 1px solid #555;
+      padding: 15px;
+      font-size: 16px;
+      resize: none;
+    }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      padding: 10px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Contemporary Poetry Creator</h1>
+
+  <div class="container">
+    <textarea id="inputText" placeholder="Write here..."></textarea>
+
+    <textarea id="poemOutput" placeholder="Generated poem..." readonly></textarea>
+  </div>
+
+  <div class="controls">
+    <select id="intervalSelect">
+      <option value="2000">2 Seconds</option>
+      <option value="5000">5 Seconds</option>
+      <option value="10000">10 Seconds</option>
+      <option value="15000">15 Seconds</option>
+      <option value="20000">20 Seconds</option>
+      <option value="60000">1 Minute</option>
+    </select>
+
+    <button id="startBtn">Start</button>
+    <button id="finishBtn">Finish</button>
+
+    <button id="copyInput">Copy Left</button>
+    <button id="copyOutput">Copy Right</button>
+  </div>
+
+  <script>
+    const inputText = document.getElementById("inputText");
+    const poemOutput = document.getElementById("poemOutput");
+    const intervalSelect = document.getElementById("intervalSelect");
+
+    let timer = null;
+
+
+
+    function getLastWord(text) {
+  const matches = text.match(/\S+\s/g);
+
+  if (!matches) return "";
+
+  return matches[matches.length - 1].trim();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const interval = parseInt(intervalSelect.value);
+
+      if (timer) clearInterval(timer);
+
+      timer = setInterval(() => {
+        const text = inputText.value;
+
+        if (text.trim() === "") return;
+
+        const lastWord = getLastWord(text);
+
+        poemOutput.value += lastWord + " ";
+      }, interval);
+    });
+
+    document.getElementById("finishBtn").addEventListener("click", () => {
+      clearInterval(timer);
+    });
+
+    document.getElementById("copyInput").addEventListener("click", () => {
+      navigator.clipboard.writeText(inputText.value);
+    });
+
+    document.getElementById("copyOutput").addEventListener("click", () => {
+      navigator.clipboard.writeText(poemOutput.value);
+    });
+  </script>
+
+</body>
+</html>
